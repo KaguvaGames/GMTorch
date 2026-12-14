@@ -1,0 +1,9 @@
+{
+  "timeout": 400000,
+  "pre": [{"before": "fake_light.js"}],
+  "steps": [
+    {"until": "lose the track", "timeout": 300000},
+    {"eval": "fakeTrack.readyState + (fakeTrack.onended ? (fakeTrack.onended(), ' lost') : ' none')"},
+    {"until": "RESULT=", "timeout": 60000}
+  ]
+}

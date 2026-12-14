@@ -1,0 +1,13 @@
+{
+  "timeout": 400000,
+  "pre": [],
+  "steps": [
+    {"until": "shot tests ", "timeout": 300000},
+    {"shot": "tests"},
+    {"until": "shot firefly ", "timeout": 60000},
+    {"shot": "firefly"},
+    {"until": "shot light ", "timeout": 60000},
+    {"shot": "light"},
+    {"until": "RESULT=", "timeout": 60000}
+  ]
+}

@@ -1,0 +1,217 @@
+[gml_api]
+module GMTorch;
+
+// GMTorch: the phone's light, without opening a camera picture. On, off, brightness, and patterns (blink, beat, SOS,
+// Morse, your own) that run on a thread of their own, so a slow frame of the game doesn't disturb them.
+//
+// iOS and Android: no permission, no camera picture. Browsers on phones: the page has to open the camera for it, so the
+// browser asks the player (torch_get_info().needs_permission). Windows, macOS, Linux: no light, everything answers
+// NotSupported.
+//
+// Flow: torch_set_callback(callback) if you want the news -> torch_on() / torch_play_...() -> torch_off().
+// The light goes out by itself when the player leaves the app and when the game ends.
+//
+// Functions that change something return a TorchError at once (Ok = 0) and don't wait for the light. What the light then
+// really does comes as a TorchEvent. torch_last_error() explains the last failure.
+//
+// Flashing light can cause seizures. More than three flashes in a second are refused (TooFast) until you call
+// torch_allow_fast_flashes(true). See README.md.
+
+[global, bind = typed_gml]
+enum TorchError : int32
+{
+    Ok = 0,
+    NotSupported = -1,       // no light here that a game can use
+    InvalidArgument = -2,
+    TooFast = -3,            // more than three flashes in a second: torch_allow_fast_flashes
+    InUse = -4,              // a camera has the light (Android: also GMCamera in this game, use device_camera_set_torch)
+    Unavailable = -5,        // the system holds it back, mostly because the phone is too hot
+    PermissionDenied = -6,   // browsers: the player said no to the camera
+    Failed = -7              // torch_last_error has the system's words
+}
+
+[global, bind = typed_gml]
+enum TorchState : int32
+{
+    Off = 0,
+    On = 1,                  // steady
+    Pattern = 2              // blinking, also in its dark moments
+}
+
+[global, bind = typed_gml]
+enum TorchEventType : int32
+{
+    TurnedOn = 0,            // the steady light is really on
+    TurnedOff = 1,           // the steady light is off; reason says why
+    PatternStarted = 2,
+    PatternEnded = 3,        // reason says why
+    Failed = 4,              // what you asked for didn't happen: error and message
+    AvailableChanged = 5     // the light can be used again (available = true), or can't for now
+}
+
+[global, bind = typed_gml]
+enum TorchReason : int32
+{
+    Game = 0,                // you asked for it
+    Finished = 1,            // the pattern was played as often as you wanted
+    AppLeft = 2,             // the player left the app. It doesn't come back by itself
+    InUse = 3,               // a camera took the light
+    Unavailable = 4,         // the system took it, mostly because the phone is too hot
+    System = 5,              // the player or another app switched it off
+    Error = 6
+}
+
+// A light for tests: torch_test_light
+[global, bind = typed_gml]
+enum TorchTestLight : int32
+{
+    None = 0,                // the real one again
+    OnOff = 1,               // a made-up light without brightness
+    Levels = 2               // a made-up light with five levels
+}
+
+// What can happen to the made-up light: torch_test_event
+[global, bind = typed_gml]
+enum TorchTestEvent : int32
+{
+    AppLeft = 0,
+    SwitchedOff = 1,         // in the system's quick settings
+    TakenByCamera = 2,
+    TooHot = 3,
+    Available = 4,           // given back, or cool again
+    Broken = 5               // the next time it is switched on it fails
+}
+
+[global]
+class `[[TorchInfo]]` prototype Object
+{
+    // There is a light that this game can use
+    [field] property supported : bool { get; set; }
+    // It can be used now: no camera has it and the phone isn't too hot
+    [field] property available : bool { get; set; }
+    // torch_set_level works. Otherwise the light is always at its one brightness
+    [field] property has_levels : bool { get; set; }
+    // How many steps of brightness there are. 1 = only on, 0 = any value between 0 and 1 (iOS), or no light
+    [field] property level_count : int32 { get; set; }
+    // Browsers: the first time, the player is asked for the camera
+    [field] property needs_permission : bool { get; set; }
+    // Who does the work, for a log: "Android CameraManager", "AVFoundation"...
+    [field] property backend : string { get; set; }
+}
+
+// The callback argument of torch_set_callback
+[global]
+class `[[TorchEvent]]` prototype Object
+{
+    [field, type_hint = `TorchEventType`]
+    property type : gmval { get; set; }
+    [field, type_hint = `TorchReason`]
+    property reason : gmval { get; set; }
+    // A TorchError: Ok when nothing went wrong
+    [field] property error : int32 { get; set; }
+    [field] property message : string { get; set; }
+    // The light can be used now
+    [field] property available : bool { get; set; }
+}
+
+[global, bind = typed_gml]
+function torch_get_version() : string;
+
+[global, bind = typed_gml]
+function torch_is_supported() : bool;
+
+[global, bind = typed_gml, type_hint = `TorchInfo`]
+function torch_get_info() : gmval;
+
+// Why the last function that returned an error did so, or why the light failed. "" after a success
+[global, bind = typed_gml]
+function torch_last_error() : string;
+
+// callback(TorchEvent), at the start of a later frame. Calling it again replaces the callback
+[global, bind = typed_gml]
+function torch_set_callback(callback : func);
+
+[global, bind = typed_gml]
+function torch_clear_callback();
+
+// ---------------------------------------------------------------------------------------------------------------------
+// The light
+// ---------------------------------------------------------------------------------------------------------------------
+
+// Steady light, at the brightness of torch_set_level. Ends a pattern
+[global, bind = typed_gml]
+function torch_on() : int32;
+
+// Ends whatever is on. Ok too when nothing is on
+[global, bind = typed_gml]
+function torch_off() : int32;
+
+// Brightness from 0 (as weak as it goes) to 1 (full, the default), for the steady light and for patterns, also while
+// they are on. Lights without levels stay as they are (NotSupported)
+[global, bind = typed_gml]
+function torch_set_level(level : real) : int32;
+
+[global, bind = typed_gml]
+function torch_get_level() : real;
+
+// A TorchState: what you asked for and what still goes on
+[global, bind = typed_gml]
+function torch_get_state() : int32;
+
+// Whether the light shines at this moment, for a picture or a sound that follows a pattern
+[global, bind = typed_gml]
+function torch_is_lit() : bool;
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Patterns. count = how often, 0 = until torch_off. A new one replaces the one that runs
+// ---------------------------------------------------------------------------------------------------------------------
+
+// on_ms and off_ms: at least 20 each
+[global, bind = typed_gml]
+function torch_play_blink(on_ms : real, off_ms : real, count : int32) : int32;
+
+// One flash of flash_ms per beat
+[global, bind = typed_gml]
+function torch_play_beat(bpm : real, flash_ms : real, count : int32) : int32;
+
+// The beat is now: starts the running pattern from its beginning, to bring it in line with your music
+[global, bind = typed_gml]
+function torch_sync() : int32;
+
+// ... --- ... with a dot of 200 ms
+[global, bind = typed_gml]
+function torch_play_sos(count : int32) : int32;
+
+// Letters, digits and . , ? ' ! / ( ) & : ; = + - _ " @ as Morse code. unit_ms: the length of a dot, 200 is easy to read.
+// Other characters give InvalidArgument
+[global, bind = typed_gml]
+function torch_play_morse(text : string, unit_ms : real, count : int32) : int32;
+
+// Your own: [on, off, on, off...] in milliseconds, at least 20 each. The last "off" may be missing when count is 1
+[global, bind = typed_gml]
+function torch_play_pattern([type_hint = `real[]`] times : gmval, count : int32) : int32;
+
+// true: more than three flashes in a second are allowed. Warn your players first
+[global, bind = typed_gml]
+function torch_allow_fast_flashes(allow : bool);
+
+// Light off, callback gone. Runs by itself when the game ends
+[global, bind = typed_gml]
+function torch_shutdown();
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Tests without a light, on any platform
+// ---------------------------------------------------------------------------------------------------------------------
+
+// light: a TorchTestLight. It takes the place of the real one until None
+[global, bind = typed_gml]
+function torch_test_light(light : int32) : int32;
+
+// event: a TorchTestEvent
+[global, bind = typed_gml]
+function torch_test_event(event : int32) : int32;
+
+// What the made-up light did since torch_test_light: [milliseconds, brightness, milliseconds, brightness...]. 0 = off.
+// The newest 1000 changes
+[global, bind = typed_gml, type_hint = `real[]`]
+function torch_test_get_changes() : gmval;

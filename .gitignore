@@ -1,0 +1,10 @@
+# build trees
+**/source/out/
+**/source/build/
+output/
+# binaries built by CMake into the extension folder
+source/GMTorch_gml/extensions/GMTorch/*.pdb
+source/GMTorch_gml/extensions/GMTorch/*.lib
+source/GMTorch_gml/extensions/GMTorch/*.exp
+.DS_Store
+_work/
