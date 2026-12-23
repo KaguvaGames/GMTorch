@@ -8,14 +8,15 @@ a second, leaving the app, a camera that takes the light, heat, the system's swi
 
 Changes of the light were at most 15 ms from their time on macOS, 10 ms on Linux and 25 ms in the iOS simulator.
 
-On Android and iOS it also switches the real light on and lets it flash three times, when there is one. So far that was only the
-Android emulator's made-up light.
+On Android and iOS it also switches the real light on and lets it flash three times, when there is one. That ran on the Android
+emulator's made-up light, an iPhone 13 (2026-12-13, 263 of 263) and a Pixel 9 (Android 17, 2026-12-22, 263 of 263, 21 levels).
+On the phones nobody pressed anything: the autotest switched the light by itself.
 
 `tools/web/plan_fakelight.json` with `tools/web/fake_light.js` plays a phone's browser: two cameras, only one with a light, a
 track that the browser ends, a player who says no. All 259 checks pass. On a very busy laptop one earlier run lost a flash of
 125 ms (2 checks failed): a browser's timers can stand still, so keep flashes there long.
 
-## Never tried: a real light. The list for a person with a phone
+## Never tried by a person: the demo's buttons on a real light. The list for a person with a phone
 
 Open the demo, page "The light".
 

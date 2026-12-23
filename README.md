@@ -6,7 +6,7 @@ own) that keep their time even when a frame of the game is slow. Functions start
 | Platform | How | State on 2026-12-13 |
 |---|---|---|
 | iOS 15+ | AVFoundation; any brightness. No question to the player | autotest **267 of 267** in the iOS simulator, which has no light. Also **263 of 263 on an iPhone 13** (2026-12-13), its light seen on and flashing |
-| Android 6+ (arm64, armv7, x86_64) | CameraManager; brightness from Android 13 on, where the phone has it. No permission | autotest **263 of 263** on the emulator (Android 15), with its made-up light of 10 levels. **Never run on a phone** |
+| Android 6+ (arm64, armv7, x86_64) | CameraManager; brightness from Android 13 on, where the phone has it. No permission | autotest **263 of 263** on the emulator (Android 15), with its made-up light of 10 levels. Also **263 of 263 on a Pixel 9** (Android 17, 2026-12-22): its real light with 21 levels, on and three flashes |
 | HTML5 | the light of a camera track. The browser asks the player for the camera, and shows its camera sign while the light is on | autotest **257 of 257** in headless Edge, **259 of 259** with a made-up phone browser. **Never run on a phone.** Chrome on Android has it; other browsers answer NotSupported when they can't |
 | Windows, macOS, Linux | no light: everything answers `NotSupported` | autotests pass: 268 of 268 each |
 
