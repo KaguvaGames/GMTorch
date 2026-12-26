@@ -10,6 +10,19 @@ own) that keep their time even when a frame of the game is slow. Functions start
 | HTML5 | the light of a camera track. The browser asks the player for the camera, and shows its camera sign while the light is on | autotest **257 of 257** in headless Edge, **259 of 259** with a made-up phone browser. **Never run on a phone.** Chrome on Android has it; other browsers answer NotSupported when they can't |
 | Windows, macOS, Linux | no light: everything answers `NotSupported` | autotests pass: 268 of 268 each |
 
+## When to use it
+
+**A good choice for:**
+
+- Phone games that use the real light: a flashlight, Morse messages, or a flash on the beat.
+- Light patterns that keep their time even when a frame of the game is slow.
+
+**Better with something else:**
+
+- Games that already show the camera with GMCamera: use its own torch function, because the camera owns the light.
+- Flashes as a visual effect: draw them on the screen, which works on every device and doesn't heat the phone.
+- Fast flashing: it can cause seizures. More than three flashes a second are refused unless you allow them and warn players.
+
 ## Quick start
 
 ```gml
