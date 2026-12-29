@@ -87,9 +87,9 @@ your finger; **The light**, a button for everything; **Tests**.
 `tools/linux/gto_build.sh`, macOS `tools/mac/gto_run_mac.sh`, Android `tools/windows/gto_android.ps1` and `gto_apk.ps1`, iOS
 `tools/mac/gto_ios_build.sh`, browsers `tools/web/build_wasm.sh`.
 
-GMTorch: free to use, also in games you sell. Your game's credits must say "Uses GMTorch by Kaguva Games". See [LICENSE](LICENSE). No third-party code.
+GMTorch: free to use, also in games you sell. Your game's credits must say "Uses GMTorch by Kaguva". See [LICENSE](LICENSE). No third-party code.
 
 ## Support
 
-GMTorch is free, also in games that you sell (see the licence). If it helps your game, you can support Kaguva Games
+GMTorch is free, also in games that you sell (see the licence). If it helps your game, you can support Kaguva
 on Ko-fi: https://ko-fi.com/kaguva. Tips pay for new extensions and test devices. They are never required.
